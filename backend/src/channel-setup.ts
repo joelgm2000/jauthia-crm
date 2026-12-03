@@ -42,7 +42,14 @@ export async function testChannelConnection(tenantId: string, channel: ChannelTy
     case 'instagram': {
       if (!s['pageToken']) return { ok: false, message: 'Falta el token de la página.' };
       const fields = channel === 'instagram' ? 'name,instagram_business_account{username}' : 'name';
-      const r = await fetchJson<MetaPage>(`${GRAPH_URL}/me?fields=${fields}`, { token: s['pageToken'] });
+      let r = await fetchJson<MetaPage>(`${GRAPH_URL}/me?fields=${fields}`, { token: s['pageToken'] });
+      if (!r.ok) {
+        // Leer el nombre de la página pide pages_read_engagement, que no hace falta para conversar:
+        // si el token sí puede usar Messenger, la conexión sirve igual.
+        const m = await fetchJson<{ data?: unknown[] }>(`${GRAPH_URL}/me/messaging_feature_review`, { token: s['pageToken'] });
+        const igId = cfg?.igAccountId;
+        if (m.ok) r = { ...r, ok: true, json: { name: cfg?.pageId ? `Página ${cfg.pageId}` : 'Página de Facebook', ...(channel === 'instagram' ? { instagram_business_account: { username: igId || 'instagram' } } : {}) } };
+      }
       if (!r.ok) return { ok: false, message: `Meta rechazó el token: ${r.json.error?.message ?? 'error desconocido'}` };
       const ig = r.json.instagram_business_account?.username;
       if (channel === 'instagram' && !ig) return { ok: false, message: 'La página no tiene una cuenta de Instagram profesional conectada.' };

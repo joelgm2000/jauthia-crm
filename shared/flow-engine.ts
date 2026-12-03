@@ -492,7 +492,12 @@ class Run {
     const isStart = node.id === this.flow.startNode;
     const repeatGreeting = isStart && ((c.bot.inboundCount ?? 0) > 1 || this.replies.length > 0 || !!intro);
     if (isStart && !repeatGreeting && !replace) this.greeted = true;
-    const question = this.fill(replace ?? (repeatGreeting ? this.flow.messages.askNameAgain || 'Para atenderte mejor, ¿cómo te llamas y desde qué ciudad nos escribes?' : node.message));
+    // Si ya sabemos la ciudad, solo se pide el nombre (y al revés).
+    const knowCity = !!c.fields.ciudad && c.fields.ciudad !== NO_CITY;
+    const askAgain = knowCity && !c.bot.nameGiven
+      ? 'Para atenderte mejor, ¿cómo te llamas? 😊'
+      : this.flow.messages.askNameAgain || 'Para atenderte mejor, ¿cómo te llamas y desde qué ciudad nos escribes?';
+    const question = this.fill(replace ?? (repeatGreeting ? askAgain : node.message));
     const message = intro ? `${this.fill(intro)}\n${question}` : question;
     if (node.display === 'buttons' && opts.length && opts.length <= 3) {
       this.replies.push({ type: 'buttons', text: message, buttons: opts.map((o) => ({ id: o.id, title: o.title })) });
@@ -559,7 +564,9 @@ class Run {
       const { name, city } = parseNameCity(text, [this.ctx.settings.freeShippingCity]);
       if (!name && !city) return false;
       if (name) ack = this.setName(name);
-      this.setCity(city ?? NO_CITY);
+      // Si solo dijo su nombre, se conserva la ciudad que ya conocíamos (no se vuelve a preguntar).
+      if (city) this.setCity(city);
+      else if (!c.fields.ciudad) this.setCity(NO_CITY);
     } else if (node.parse === 'city') {
       // "Bosconia" o "María, de Valledupar": se toma la ciudad (y el nombre si aún no lo había dicho).
       if (norm.length < 2) return false;
