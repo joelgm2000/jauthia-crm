@@ -26,6 +26,10 @@ assert.deepEqual(parseNameCity('Joel, Valledupar'), { name: 'Joel', city: 'Valle
 assert.deepEqual(parseNameCity('Valledupar'), { city: 'Valledupar' }, 'solo la ciudad: no es un nombre');
 assert.deepEqual(parseNameCity('Soy Mario de Valledupar'), { name: 'Mario', city: 'Valledupar' });
 assert.deepEqual(parseNameCity('Pedro, Pueblito', ['Pueblito']), { name: 'Pedro', city: 'Pueblito' });
+assert.deepEqual(parseNameCity('Hola, quiero información de las caminadoras'), {}, 'una pregunta no es nombre ni ciudad');
+assert.deepEqual(parseNameCity('Tienen caminadoras en Valledupar'), { city: 'Valledupar' }, 'pregunta con ciudad conocida: solo la ciudad');
+assert.deepEqual(parseNameCity('Precio de la bicicleta'), {});
+assert.deepEqual(parseNameCity('Ana, Valledupar'), { name: 'Ana', city: 'Valledupar' });
 assert.deepEqual(parseCorrection('Me llamo Joel'), { name: 'Joel' });
 assert.deepEqual(parseCorrection('No me llamo Valledupar, me llamo Joel'), { name: 'Joel' });
 assert.deepEqual(parseCorrection('me llamo joel y soy de Bosconia'), { name: 'Joel', city: 'Bosconia' });

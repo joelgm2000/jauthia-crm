@@ -33,6 +33,14 @@ export function isGreeting(raw: string): boolean {
   return /^(hola+|ola|buenas|buen(os)? d[ií]as?|buenas (tardes|noches)|hey|saludos|qu[eé] tal)[\s!.,¡]*$/i.test(raw.trim());
 }
 
+/** Palabras con las que empieza una pregunta o un pedido, nunca un nombre: "quiero…", "tienen…", "cuánto…". */
+const NOT_A_NAME_START = new Set([
+  'quiero', 'quisiera', 'queria', 'necesito', 'busco', 'buscaba', 'tienen', 'tiene', 'tendran', 'hay', 'venden', 'vende',
+  'cuanto', 'cuantos', 'cuanta', 'como', 'donde', 'cual', 'cuales', 'que', 'precio', 'precios', 'informacion', 'info',
+  'me', 'deseo', 'quisieramos', 'queremos', 'necesitamos', 'cotizar', 'cotizacion', 'por', 'para', 'una', 'un', 'el', 'la',
+  'los', 'las', 'si', 'no', 'ok', 'gracias',
+]);
+
 /** "Soy Mario de Valledupar" → { name: 'Mario', city: 'Valledupar' } */
 export function parseNameCity(raw: string, extraCities: string[] = []): { name?: string; city?: string } {
   let t = raw
@@ -60,6 +68,11 @@ export function parseNameCity(raw: string, extraCities: string[] = []): { name?:
     if (dept) city = rest.trim();
   }
   name = name.split(/\s+/).slice(0, 3).join(' ');
+  // "Hola, quiero información de las caminadoras": es una pregunta, no un nombre ni una ciudad.
+  const first = normalize(name.split(/\s+/)[0] ?? '');
+  if (NOT_A_NAME_START.has(first) || /\b(informacion|info|precio|precios|cotizacion|catalogo)\b/.test(normalize(name))) {
+    return city && isKnownCity(city, extraCities) ? { city: titleCase(city) } : {};
+  }
   // Respondió al revés ("Valledupar, Joel") o solo la ciudad ("Valledupar"): no tomamos la ciudad como nombre.
   if (name && isKnownCity(name, extraCities)) {
     if (!city) return { city: titleCase(name) };
