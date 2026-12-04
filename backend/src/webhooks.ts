@@ -223,6 +223,7 @@ webhooksRouter.post('/whatsapp', async (req, res) => {
   const sig = req.get('x-hub-signature-256') ?? '';
   const expected = secret ? 'sha256=' + createHmac('sha256', secret).update(req.rawBody ?? Buffer.alloc(0)).digest('hex') : '';
   if (!secret || !safeEqual(sig, expected)) {
+    log.warn('Webhook de WhatsApp (plataforma) rechazado: la firma no coincide con META_APP_SECRET', { conFirma: !!sig, conClave: !!secret, bytes: req.rawBody?.length ?? 0 });
     res.sendStatus(401);
     return;
   }

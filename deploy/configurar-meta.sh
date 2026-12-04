@@ -11,6 +11,10 @@ CONFIG_ID="${META_ES_CONFIG_ID_IN:-3123482657994716}" # Configuración de regist
 
 read -rsp "Pega la clave secreta de la app JAUTHIA CRM (no se verá) y presiona Enter: " SECRET; echo
 [[ "$SECRET" =~ ^[a-f0-9]{32}$ ]] || { echo "Esa clave no tiene el formato de Meta (32 letras y números). No se cambió nada."; exit 1; }
+# Meta confirma que la clave es de esta app (la clave no se muestra).
+CHECK=$(curl -s "https://graph.facebook.com/v23.0/$APP_ID?fields=name&access_token=$APP_ID|$SECRET")
+echo "$CHECK" | grep -q '"name"' || { echo "Meta dice que esa clave NO es de la app $APP_ID. Revisa que copiaste la de JAUTHIA CRM. No se cambió nada."; exit 1; }
+echo "Clave correcta: $(echo "$CHECK" | sed -E 's/.*"name":"([^"]*)".*/\1/')"
 
 VERIFY=$(grep '^META_WEBHOOK_VERIFY_TOKEN=' .env | cut -d= -f2- || true)
 [ -n "$VERIFY" ] || VERIFY=$(openssl rand -hex 20)
