@@ -100,6 +100,9 @@ const PAYMENT_WORDS: [string, string][] = [
   ['addi', 'Addi'],
   ['plan separe', 'plan separe'],
   ['cuotas', 'plan separe'],
+  ['contra entrega', 'contra entrega'],
+  ['contraentrega', 'contra entrega'],
+  ['pago al recibir', 'contra entrega'],
 ];
 
 /** Cómo queda registrada en el campo la respuesta que fue un archivo (p. ej. el recibo de luz). */

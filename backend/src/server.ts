@@ -67,7 +67,12 @@ async function main(): Promise<void> {
   // Alta de clientes (link público): va antes del lector JSON general porque recibe el RUT (hasta 8 MB).
   app.use('/api/onboarding', onboardingRouter);
   // Guardamos el cuerpo original para validar las firmas de Meta.
-  app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => ((req as Request).rawBody = buf) }));
+  // El carácter nulo (\u0000) no se puede guardar en PostgreSQL: se quita de todos los textos al recibirlos.
+  app.use(express.json({
+    limit: '1mb',
+    verify: (req, _res, buf) => ((req as Request).rawBody = buf),
+    reviver: (_k: string, v: unknown) => (typeof v === 'string' && v.includes('\u0000') ? v.replace(/\u0000/g, '') : v),
+  }));
 
   app.get('/health', async (_req, res) => {
     await pool.query('SELECT 1');

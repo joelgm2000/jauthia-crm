@@ -73,6 +73,10 @@ export function parseNameCity(raw: string, extraCities: string[] = []): { name?:
   if (NOT_A_NAME_START.has(first) || /\b(informacion|info|precio|precios|cotizacion|catalogo)\b/.test(normalize(name))) {
     return city && isKnownCity(city, extraCities) ? { city: titleCase(city) } : {};
   }
+  // "👋👋🔥" o "3001234567": un nombre tiene al menos dos letras.
+  if (name && !/\p{L}.*\p{L}/u.test(name)) name = '';
+  if (city && !/\p{L}.*\p{L}/u.test(city)) city = undefined;
+  if (!name && !city) return {};
   // Respondió al revés ("Valledupar, Joel") o solo la ciudad ("Valledupar"): no tomamos la ciudad como nombre.
   if (name && isKnownCity(name, extraCities)) {
     if (!city) return { city: titleCase(name) };

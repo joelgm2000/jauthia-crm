@@ -30,6 +30,10 @@ assert.deepEqual(parseNameCity('Hola, quiero información de las caminadoras'), 
 assert.deepEqual(parseNameCity('Tienen caminadoras en Valledupar'), { city: 'Valledupar' }, 'pregunta con ciudad conocida: solo la ciudad');
 assert.deepEqual(parseNameCity('Precio de la bicicleta'), {});
 assert.deepEqual(parseNameCity('Ana, Valledupar'), { name: 'Ana', city: 'Valledupar' });
+assert.deepEqual(parseNameCity('👋👋🔥'), {}, 'solo emojis no es nombre');
+assert.deepEqual(parseNameCity('3001234567'), {}, 'solo números no es nombre');
+assert.equal(parseNameCity('Joel, 👍').name, 'Joel');
+assert.equal(parseNameCity('Joel, 👍').city, undefined);
 assert.deepEqual(parseCorrection('Me llamo Joel'), { name: 'Joel' });
 assert.deepEqual(parseCorrection('No me llamo Valledupar, me llamo Joel'), { name: 'Joel' });
 assert.deepEqual(parseCorrection('me llamo joel y soy de Bosconia'), { name: 'Joel', city: 'Bosconia' });

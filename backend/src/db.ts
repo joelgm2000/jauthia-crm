@@ -156,9 +156,9 @@ export async function tx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
 type Q = Pick<pg.PoolClient, 'query'>;
 const TABLES: Record<CollectionName, string> = { conversations: 'conversations', products: 'products', templates: 'templates', tasks: 'tasks', channels: 'channels' };
 
-/** Quita undefined (JSON no los admite) y devuelve un objeto listo para JSONB. */
+/** Quita undefined (JSON no los admite) y el carácter nulo (JSONB no lo admite); devuelve un objeto listo para JSONB. */
 function clean<T>(v: T): T {
-  return JSON.parse(JSON.stringify(v));
+  return JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === 'string' && x.includes('\u0000') ? x.replace(/\u0000/g, '') : x)));
 }
 
 /** Dentro de una transacción los eventos esperan al COMMIT; fuera, salen de inmediato. */

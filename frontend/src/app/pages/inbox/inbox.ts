@@ -19,6 +19,7 @@ import { CITA_KIND_LABEL, CITA_STATUS_LABEL, citaLabel } from '@shared/citas';
 import type { Cita } from '@shared/citas';
 import { templateDrafts } from '@shared/templates';
 import { HOUR } from '@shared/time';
+import { stripAccents } from '@shared/text';
 import { productCard, productDetail } from '@shared/products';
 import {
   CHANNEL_LABELS,
@@ -133,7 +134,7 @@ export class Inbox {
   }
 
   readonly list = computed(() => {
-    const q = this.search().toLowerCase().trim();
+    const q = stripAccents(this.search()).toLowerCase().trim();
     const f = this.filter();
     const ch = this.channelFilter();
     const u = this.auth.user();
@@ -145,7 +146,7 @@ export class Inbox {
       if (f === 'bot' && !c.botActive) return false;
       if (f === 'asesor' && c.botActive) return false;
       if (f === 'mias' && c.assignedTo !== me) return false;
-      if (q && !`${c.name} ${c.phone ?? ''} ${c.lastMessage} ${c.fields.ciudad ?? ''}`.toLowerCase().includes(q)) return false;
+      if (q && !stripAccents(`${c.name} ${c.phone ?? ''} ${c.lastMessage} ${c.fields.ciudad ?? ''}`).toLowerCase().includes(q)) return false;
       return true;
     });
   });
