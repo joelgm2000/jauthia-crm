@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Crea (o renueva) el usuario de prueba para los revisores de Meta en el cliente JAUTHIA Demo.
+# Crea (o renueva) un usuario de prueba para los revisores de Meta (por defecto en JAUTHIA Demo).
+# Para EvoSport:  REVISOR_TENANT=evosport-store-m5ws REVISOR_EMAIL=revisor.evosport@jauthia.com bash deploy/crear-revisor.sh
 # Uso:  cd ~/jauthia-crm && bash deploy/crear-revisor.sh
 # La contraseña se genera aquí al azar y solo se muestra en esta pantalla: cópiala a
 # Meta > Revisión de la app > Instrucciones para revisores. No queda guardada en ningún archivo.
@@ -31,7 +32,7 @@ SQL
 echo "$OUT" | grep -q '^ok' || { echo "No existe el cliente $TENANT. No se cambió nada."; exit 1; }
 
 echo
-echo "Listo. Usuario de prueba para Meta (cliente JAUTHIA Demo, rol administrador):"
+echo "Listo. Usuario de prueba para Meta (cliente $TENANT, rol administrador):"
 echo "  URL:         https://$(grep '^DOMAIN=' .env | cut -d= -f2)"
 echo "  Correo:      $EMAIL"
 echo "  Contraseña:  $PASS"
